@@ -1,0 +1,239 @@
+# Documento Técnico – Módulo Recibos de Sueldo
+
+## 1. Introducción
+
+Este documento describe la implementación técnica del módulo **Recibos de Sueldo** dentro del sistema de Liquidación de Sueldos. Está dirigido a desarrolladores y personal técnico, y detalla 
+arquitectura, componentes, flujo de datos y consideraciones técnicas.
+
+---
+
+## 2. Arquitectura General
+
+El módulo sigue una arquitectura **ASP.NET Core MVC**, utilizando:
+
+* **Controllers** para la lógica de presentación
+* **Views (Razor)** para la interfaz de usuario
+* **Entity Framework Core** para acceso a datos
+* **SQL Server** como base de datos
+
+No se implementan servicios externos ni generación de PDF en el alcance actual.
+
+---
+
+## 3. Componentes Técnicos
+
+### 3.1 Controller
+
+**RecibosMvcController**
+
+Ubicación:
+
+```
+/Controllers/RecibosMvcController.cs
+```
+
+Responsabilidades:
+
+* Orquestar la búsqueda de liquidaciones por período
+* Mostrar el detalle completo de un recibo
+* Manejar errores y mensajes al usuario
+
+#### Acciones
+
+##### Index()
+
+* Tipo: GET
+* URL: `/RecibosMvc`
+* Descripción: Muestra la pantalla inicial de búsqueda
+* Modelo: `List<Liquidacion>` (lista vacía)
+
+##### Buscar(string periodo)
+
+* Tipo: GET
+* URL: `/RecibosMvc/Buscar?periodo=AAAAMM`
+* Descripción: Obtiene las liquidaciones del período solicitado
+* Validaciones:
+
+  * El período no puede ser nulo o vacío
+* Resultado:
+
+  * Retorna la vista `Index` con la lista de liquidaciones
+  * Usa `ViewBag.Error` para mensajes funcionales
+
+##### Ver(int id)
+
+* Tipo: GET
+* URL: `/RecibosMvc/Ver/{id}`
+* Descripción: Muestra el recibo de sueldo detallado
+* Flujo:
+
+  * Obtiene la liquidación (encabezado)
+  * Obtiene el detalle asociado
+  * Construye un `ReciboViewModel`
+
+---
+
+### 3.2 Modelos
+
+#### Liquidacion
+
+Representa el encabezado del recibo de sueldo.
+
+Campos relevantes:
+
+* LiquidacionId
+* Periodo
+* NetoCobrar
+* EmpleadoId
+* Empleado (navegación)
+
+#### LiquidacionDetalle
+
+Representa los conceptos del recibo.
+
+Campos relevantes:
+
+* LiquidacionId
+* Codigo
+* Descripcion
+* Tipo
+* Cantidad
+* Importe
+
+#### ReciboViewModel
+
+Ubicación:
+
+```
+/Models/ReciboViewModel.cs
+```
+
+Propósito:
+
+* Agrupar encabezado y detalle para la vista
+
+Estructura:
+
+```csharp
+public class ReciboViewModel
+{
+    public Liquidacion Liquidacion { get; set; }
+    public List<LiquidacionDetalle> Detalles { get; set; }
+}
+```
+
+---
+
+### 3.3 Data Access
+
+Se utiliza **Entity Framework Core** con el contexto:
+
+**LiquidacionesContext**
+
+Configuración en `Program.cs`:
+
+```csharp
+builder.Services.AddDbContext<LiquidacionesContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"))
+);
+```
+
+Se utilizan `Include()` para cargar entidades relacionadas (Empleado).
+
+---
+
+### 3.4 Vistas
+
+#### Index.cshtml
+
+Ubicación:
+
+```
+/Views/RecibosMvc/Index.cshtml
+```
+
+Modelo:
+
+```csharp
+IEnumerable<Liquidacion>
+```
+
+Funcionalidad:
+
+* Formulario de búsqueda por período
+* Tabla de resultados
+* Acceso a la vista de detalle
+
+#### Ver.cshtml
+
+Ubicación:
+
+```
+/Views/RecibosMvc/Ver.cshtml
+```
+
+Modelo:
+
+```csharp
+ReciboViewModel
+```
+
+Funcionalidad:
+
+* Muestra encabezado del recibo
+* Lista de conceptos
+* Total neto a cobrar
+* Botón Volver
+
+---
+
+## 4. Flujo de Datos
+
+1. Usuario ingresa al módulo Recibos
+2. Ingresa período y ejecuta búsqueda
+3. El controller consulta la base de datos
+4. Se muestran liquidaciones del período
+5. El usuario selecciona un recibo
+6. Se muestra el detalle completo
+
+---
+
+## 5. Manejo de Errores
+
+* Validaciones simples en controller
+* Uso de `try/catch` en acciones críticas
+* Mensajes funcionales mediante `ViewBag.Error`
+* Errores técnicos devueltos como HTTP 500
+
+---
+
+## 6. Seguridad
+
+* No se implementan reglas de autorización específicas
+* El módulo asume que el acceso ya fue validado a nivel aplicación
+
+---
+
+## 7. Consideraciones Técnicas
+
+* No se genera PDF ni reportes
+* No se utilizan servicios externos
+* El módulo es completamente sincrónico
+* Diseño preparado para futuras extensiones (ej: impresión)
+
+---
+
+## 8. Fuera de Alcance
+
+* Generación de PDF
+* Firma digital
+* Envío por email
+* Exportación a otros formatos
+
+---
+
+## 9. Versionado
+
+* Versión inicial: 1.0
+* Fecha: 2026
+* Estado: Implementado

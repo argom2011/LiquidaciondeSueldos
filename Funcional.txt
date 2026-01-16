@@ -1,0 +1,163 @@
+# Documento Funcional
+
+## Módulo: Recibos de Sueldo
+
+---
+
+## 1. Introducción
+
+El presente documento funcional describe el comportamiento, alcance y reglas de negocio del **Módulo de Recibos de Sueldo** del sistema *Liquidación de Sueldos*. El objetivo del módulo es permitir la 
+consulta de liquidaciones mensuales por período y la visualización detallada del recibo de sueldo de cada empleado.
+
+---
+
+## 2. Objetivo del Módulo
+
+* Permitir la búsqueda de liquidaciones por período (formato AAAAMM).
+* Mostrar el listado de empleados con liquidación en el período seleccionado.
+* Permitir la visualización del recibo de sueldo detallado por empleado.
+* Facilitar la navegación entre pantallas (volver al listado).
+
+---
+
+## 3. Alcance
+
+### Incluye
+
+* Consulta de liquidaciones por período.
+* Visualización de datos del empleado.
+* Visualización de conceptos liquidados (haberes y descuentos).
+* Cálculo y visualización del neto a cobrar.
+
+### No Incluye
+
+* Alta, baja o modificación de liquidaciones.
+* Generación de archivos PDF o impresión.
+* Seguridad, autenticación o autorización de usuarios.
+
+---
+
+## 4. Actores
+
+* **Usuario del sistema**: usuario interno que consulta recibos de sueldo.
+
+---
+
+## 5. Descripción Funcional
+
+### 5.1 Pantalla: Recibos por Período
+
+**URL:** `/RecibosMvc/Index`
+
+#### Descripción
+
+Pantalla inicial del módulo. Permite al usuario ingresar un período y consultar las liquidaciones existentes.
+
+#### Campos
+
+* **Período** (input texto, obligatorio, formato AAAAMM)
+
+#### Acciones
+
+* **Buscar**: ejecuta la búsqueda de liquidaciones para el período ingresado.
+* **Volver**: regresa a la pantalla inicial del módulo.
+
+#### Resultados
+
+Si existen liquidaciones, se muestra una grilla con:
+
+* Empleado (Apellido, Nombre)
+* Neto a cobrar
+* Acción: Ver
+
+Si no existen resultados, se muestra un mensaje informativo.
+
+---
+
+### 5.2 Acción: Buscar Liquidaciones
+
+**URL:** `/RecibosMvc/Buscar`
+
+#### Reglas
+
+* El período es obligatorio.
+* Si el período no posee liquidaciones, se informa al usuario.
+
+---
+
+### 5.3 Pantalla: Ver Recibo de Sueldo
+
+**URL:** `/RecibosMvc/Ver/{id}`
+
+#### Descripción
+
+Muestra el recibo de sueldo correspondiente a una liquidación seleccionada.
+
+#### Datos mostrados
+
+**Encabezado**
+
+* Apellido y Nombre del empleado
+* Período de liquidación
+
+**Detalle**
+Tabla con los conceptos liquidados:
+
+* Concepto
+* Tipo (Haber / Descuento)
+* Cantidad
+* Importe
+
+**Totales**
+
+* Neto a cobrar
+
+#### Acciones
+
+* **Volver**: retorna a la pantalla de búsqueda de recibos.
+
+---
+
+## 6. Reglas de Negocio
+
+* Una liquidación pertenece a un único empleado.
+* Una liquidación corresponde a un único período.
+* Una liquidación posee uno o más conceptos asociados.
+* El neto a cobrar es calculado previamente y solo se visualiza.
+
+---
+
+## 7. Mensajes al Usuario
+
+* "Debe ingresar un período (AAAAMM)."
+* "No existen liquidaciones para el período ingresado."
+* "Liquidación inexistente."
+* "Error al cargar el recibo."
+
+---
+
+## 8. Navegación
+
+* Desde **Recibos por Período** se accede a **Ver Recibo**.
+* Desde **Ver Recibo** se retorna a **Recibos por Período**.
+
+---
+
+## 9. Consideraciones Técnicas (Referencia)
+
+* Arquitectura MVC (ASP.NET Core MVC).
+* Acceso a datos mediante Entity Framework Core.
+* Uso de ViewModel para la visualización del recibo.
+
+---
+
+## 10. Futuras Mejoras
+
+* Exportación a PDF.
+* Impresión directa del recibo.
+* Filtros adicionales por empleado.
+* Control de acceso por usuario.
+
+---
+
+**Fin del Documento Funcional**
