@@ -1,0 +1,162 @@
+﻿@{
+    ViewData["Title"] = "Novedades";
+}
+
+<link rel="stylesheet" href="~/css/novedades.css" />
+
+<h2>Listado de Novedades</h2>
+
+<table class="tabla-novedades table table-striped">
+    <thead>
+        <tr>
+            <th>Empleado</th>
+            <th>Período</th>
+            <th>Tipo</th>
+            <th>Cantidad</th>
+            <th>Importe</th>
+            <th>Observaciones</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody id="tablaBody">
+        <!-- Se llenará con JS -->
+    </tbody>
+</table>
+
+<div class="acciones mt-3">
+    <button onclick="abrirCrear()" class="btn btn-primary">➕ Agregar Novedad</button>
+</div>
+
+<!-- Modal Crear/Editar -->
+<div id="modalNovedad" class="modal" style="display:none;">
+    <div class="modal-content">
+        <h3 id="modalTitulo"></h3>
+        <input type="hidden" id="NovedadId" />
+        <div class="mb-2">
+            <label>Empleado</label>
+            <select id="EmpleadoId" class="form-select"></select>
+        </div>
+        <div class="mb-2">
+            <label>Período (AAAAMM)</label>
+            <input id="Periodo" type="text" class="form-control" />
+        </div>
+        <div class="mb-2">
+            <label>Tipo</label>
+            <input id="Tipo" class="form-control" />
+        </div>
+        <div class="mb-2">
+            <label>Cantidad</label>
+            <input id="Cantidad" type="number" step="0.01" class="form-control" />
+        </div>
+        <div class="mb-2">
+            <label>Importe</label>
+            <input id="Importe" type="number" step="0.01" class="form-control" />
+        </div>
+        <div class="mb-2">
+            <label>Observaciones</label>
+            <input id="Observaciones" class="form-control" />
+        </div>
+        <button onclick="guardarNovedad()" class="btn btn-success">Guardar</button>
+        <button onclick="cerrarModal()" class="btn btn-secondary">Cancelar</button>
+    </div>
+</div>
+
+<script>
+    async function cargarEmpleados() {
+        const response = await fetch("/api/Empleados/GetAll");
+        const empleados = await response.json();
+        const select = document.getElementById("EmpleadoId");
+        select.innerHTML = "";
+        empleados.forEach(e => {
+            select.innerHTML += `<option value="${e.empleadoId}">${e.nombre} ${e.apellido}</option>`;
+        });
+    }
+
+    async function cargarNovedades() {
+        const response = await fetch("/api/Novedades/GetAll");
+        const novedades = await response.json();
+        const tbody = document.getElementById("tablaBody");
+        tbody.innerHTML = "";
+        novedades.forEach(n => {
+            tbody.innerHTML += `<tr>
+                <td>${n.empleado?.nombre} ${n.empleado?.apellido}</td>
+                <td>${n.periodo}</td>
+                <td>${n.tipo}</td>
+                <td>${n.cantidad}</td>
+                <td>${n.importe || ""}</td>
+                <td>${n.observaciones || ""}</td>
+                <td>
+                    <button onclick="abrirEditar(${n.novedadId})" class="btn btn-sm btn-warning">Editar</button>
+                </td>
+            </tr>`;
+        });
+    }
+
+    function abrirCrear() {
+        document.getElementById("modalTitulo").innerText = "Agregar Novedad";
+        document.getElementById("NovedadId").value = "";
+        document.getElementById("Periodo").value = "";
+        document.getElementById("Tipo").value = "";
+        document.getElementById("Cantidad").value = "";
+        document.getElementById("Importe").value = "";
+        document.getElementById("Observaciones").value = "";
+        cargarEmpleados();
+        document.getElementById("modalNovedad").style.display = "block";
+    }
+
+    async function abrirEditar(id) {
+        const response = await fetch(`/api/Novedades/Get/${id}`);
+        const n = await response.json();
+        document.getElementById("modalTitulo").innerText = "Editar Novedad";
+        document.getElementById("NovedadId").value = n.novedadId;
+        document.getElementById("Periodo").value = n.periodo;
+        document.getElementById("Tipo").value = n.tipo;
+        document.getElementById("Cantidad").value = n.cantidad;
+        document.getElementById("Importe").value = n.importe || "";
+        document.getElementById("Observaciones").value = n.observaciones || "";
+        cargarEmpleados().then(() => document.getElementById("EmpleadoId").value = n.empleadoId);
+        document.getElementById("modalNovedad").style.display = "block";
+    }
+
+    function cerrarModal() {
+        document.getElementById("modalNovedad").style.display = "none";
+    }
+
+    async function guardarNovedad() {
+        const id = document.getElementById("NovedadId").value;
+        const novedad = {
+            novedadId: id || 0,
+            empleadoId: document.getElementById("EmpleadoId").value,
+            periodo: document.getElementById("Periodo").value,
+            tipo: document.getElementById("Tipo").value,
+            cantidad: parseFloat(document.getElementById("Cantidad").value),
+            importe: parseFloat(document.getElementById("Importe").value) || null,
+            observaciones: document.getElementById("Observaciones").value
+        };
+
+        let url = "/api/Novedades/Insert";
+        let method = "POST";
+        if (id) {
+            url = `/api/Novedades/Update/${id}`;
+            method = "PUT";
+        }
+
+        const response = await fetch(url, {
+            method,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(novedad)
+        });
+
+        if (response.ok) {
+            alert("Novedad guardada!");
+            cerrarModal();
+            cargarNovedades();
+        } else {
+            const error = await response.text();
+            alert("Error: " + error);
+        }
+    }
+
+    // Cargar al inicio
+    cargarNovedades();
+</script>

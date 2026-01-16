@@ -1,0 +1,67 @@
+﻿/* estilos generales de la tabla de conceptos */
+.tabla-conceptos {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+}
+
+    .tabla-conceptos th,
+    .tabla-conceptos td {
+        padding: 8px 12px;
+        text-align: left;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .tabla-conceptos th {
+        background-color: #f8f9fa;
+        font-weight: 600;
+    }
+
+    .tabla-conceptos tbody tr:hover {
+        background-color: #f1f1f1;
+    }
+
+/* botones de acción */
+.acciones {
+    margin-top: 10px;
+}
+
+    .acciones .btn {
+        margin-right: 5px;
+    }
+
+/* modal personalizado */
+#modalConcepto {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 1050;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+    #modalConcepto .modal-dialog {
+        background-color: #fff;
+        border-radius: 6px;
+        max-width: 500px;
+        width: 100%;
+        padding: 20px;
+    }
+
+    #modalConcepto h3 {
+        margin-bottom: 15px;
+    }
+
+    #modalConcepto .form-control {
+        width: 100%;
+        padding: 6px 10px;
+        margin-bottom: 10px;
+    }
+
+    #modalConcepto button {
+        margin-right: 10px;
+    }

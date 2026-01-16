@@ -1,0 +1,70 @@
+﻿@{
+    ViewData["Title"] = "Generar Liquidación";
+}
+
+<link rel="stylesheet" href="~/css/generarLiquidacion.css" />
+
+<h2>Generar Liquidación de Sueldos</h2>
+
+<div class="form-liquidacion">
+
+    <div class="fila">
+        <label>Empleado</label>
+        <select id="EmpleadoId"></select>
+    </div>
+
+    <div class="fila">
+        <label>Período (AAAAMM)</label>
+        <input type="text" id="Periodo" placeholder="202601" maxlength="6" />
+    </div>
+
+    <div class="fila botones">
+        <button onclick="generarLiquidacion()">Generar Liquidación</button>
+    </div>
+
+    <div id="mensaje"></div>
+</div>
+
+<script>
+    async function cargarEmpleados(){
+        const r = await fetch("/api/Empleados/GetAll");
+        const data = await r.json();
+        const sel = document.getElementById("EmpleadoId");
+
+        sel.innerHTML = "<option value=''>Seleccione...</option>";
+        data.forEach(e=>{
+            sel.innerHTML += `<option value="${e.empleadoId}">
+                ${e.apellido} ${e.nombre} - ${e.legajo}
+            </option>`;
+        });
+    }
+
+    async function generarLiquidacion(){
+        const empleadoId = document.getElementById("EmpleadoId").value;
+        const periodo = document.getElementById("Periodo").value;
+        const msg = document.getElementById("mensaje");
+
+        if(!empleadoId || periodo.length != 6){
+            msg.innerHTML = "Debe seleccionar empleado y período válido.";
+            msg.className = "error";
+            return;
+        }
+
+        const r = await fetch("/api/Liquidaciones/Generar",{
+            method:"POST",
+            headers:{ "Content-Type":"application/json"},
+            body: JSON.stringify({ empleadoId, periodo })
+        });
+
+        if(r.ok){
+            msg.innerHTML = "Liquidación generada correctamente.";
+            msg.className = "ok";
+        }else{
+            const err = await r.text();
+            msg.innerHTML = err;
+            msg.className = "error";
+        }
+    }
+
+    cargarEmpleados();
+</script>

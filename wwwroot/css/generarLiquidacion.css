@@ -1,0 +1,43 @@
+﻿.form-liquidacion {
+    width: 400px;
+    background: #fff;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 0 8px rgba(0,0,0,0.2);
+}
+
+.fila {
+    margin-bottom: 12px;
+}
+
+    .fila label {
+        display: block;
+        font-weight: 600;
+    }
+
+    .fila input, .fila select {
+        width: 100%;
+        padding: 6px;
+    }
+
+.botones {
+    text-align: right;
+}
+
+    .botones button {
+        background: #0d6efd;
+        color: #fff;
+        border: none;
+        padding: 8px 15px;
+        border-radius: 5px;
+    }
+
+.ok {
+    color: green;
+    margin-top: 10px;
+}
+
+.error {
+    color: red;
+    margin-top: 10px;
+}

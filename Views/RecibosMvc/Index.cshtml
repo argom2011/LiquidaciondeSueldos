@@ -1,0 +1,44 @@
+@model IEnumerable<LiquidaciondeSueldos.Models.Liquidacion>
+
+<h3>Recibos por período</h3>
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger">
+        @ViewBag.Error
+    </div>
+}
+
+
+<form method="get" action="/RecibosMvc/Buscar" class="row g-2 mb-3">
+    <div class="col-auto">
+        <input type="text" name="periodo" class="form-control" placeholder="AAAAMM" required />
+    </div>
+    <div class="col-auto">
+        <button class="btn btn-primary">Buscar</button>
+    </div>
+    <div class="col-auto">
+        <a href="/RecibosMvc" class="btn btn-outline-secondary">Volver</a>
+    </div>
+</form>
+
+@if (Model != null && Model.Any())
+{
+    <table class="table table-sm">
+        <tr>
+            <th>Empleado</th>
+            <th>Neto</th>
+            <th></th>
+        </tr>
+        @foreach (var l in Model)
+        {
+            <tr>
+                <td>@l.Empleado.Apellido, @l.Empleado.Nombre</td>
+                <td>@l.NetoCobrar</td>
+                <td>
+                    <a href="/RecibosMvc/Ver/@l.LiquidacionId" class="btn btn-sm btn-secondary">Ver</a>
+                </td>
+            </tr>
+        }
+    </table>
+}

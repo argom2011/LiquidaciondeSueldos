@@ -1,0 +1,74 @@
+﻿@using Microsoft.AspNetCore.Hosting
+@using Microsoft.Extensions.Hosting
+
+@inject IWebHostEnvironment Env
+
+@{
+    ViewData["Title"] = "Inicio";
+    var modulo = ViewData["Modulo"]?.ToString() ?? "Empleados";
+}
+
+<div class="container-fluid">
+
+    @{
+        try
+        {
+            switch (modulo)
+            {
+                case "Empleados":
+                    <partial name="~/Views/Shared/EmpleadosList.cshtml" />
+                    break;
+
+                case "Contratos":
+                    <partial name="~/Views/Shared/ContratosList.cshtml" />
+                    break;
+
+                case "ConceptosHaberes":
+                    <partial name="~/Views/Shared/ConceptosHaberesList.cshtml" />
+                    break;
+
+                case "ReglasCalculo":
+                    <partial name="~/Views/Shared/ReglasCalculoList.cshtml" />
+                    break;
+
+                case "Novedades":
+                    <partial name="~/Views/Shared/NovedadesList.cshtml" />
+                    break;
+
+                case "GenerarLiquidacion":
+                    <partial name="~/Views/Shared/GenerarLiquidacion.cshtml" />
+                    break;
+
+                //case "Recibos":
+                //    < partial name = "~/Views/Shared/RecibosList.cshtml" />
+                //    break;
+
+    default:
+                    <div class="alert alert-info">
+                        Seleccione un módulo del menú lateral.
+                    </div>
+                    break;
+            }
+        }
+        catch (Exception ex)
+        {
+            if (Env.IsDevelopment())
+            {
+                <div class="alert alert-danger">
+                    <h4>💥 Error real al cargar el módulo: @modulo</h4>
+                    <pre style="white-space:pre-wrap; font-size:12px;">
+                        @ex.ToString()
+                                </pre>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-danger">
+                    <h5>Error al cargar el módulo</h5>
+                    <p>Ocurrió un problema inesperado. Contacte al administrador.</p>
+                </div>
+            }
+        }
+    }
+
+</div>

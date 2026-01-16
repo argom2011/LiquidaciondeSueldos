@@ -1,0 +1,131 @@
+﻿@{
+    ViewData["Title"] = "Listado de Empleados";
+}
+
+<link rel="stylesheet" href="~/css/empleadoslist.css" />
+
+<h2>Listado de Empleados</h2>
+
+<table class="tabla-empleados">
+    <thead>
+        <tr>
+            <th>Legajo</th>
+            <th>CUIL</th>
+            <th>Nombre</th>
+            <th>Apellido</th>
+            <th>Email</th>
+            <th>Activo</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody id="tablaBody"></tbody>
+</table>
+
+<div class="acciones">
+    <button onclick="abrirCrear()" class="btn-agregar">➕ Agregar Empleado</button>
+</div>
+
+<div id="modalEmpleado" style="display:none;">
+    <h3 id="modalTitulo"></h3>
+    <input type="hidden" id="EmpleadoId" />
+
+    <div><label>Legajo</label><input id="Legajo" /></div>
+    <div><label>CUIL</label><input id="Cuil" /></div>
+    <div><label>Nombre</label><input id="Nombre" /></div>
+    <div><label>Apellido</label><input id="Apellido" /></div>
+    <div><label>Fecha Nacimiento</label><input id="FechaNacimiento" type="date" /></div>
+    <div><label>Email</label><input id="Email" /></div>
+    <div><label>Activo</label><input type="checkbox" id="Activo" checked /></div>
+
+    <button onclick="guardarEmpleado()">Guardar</button>
+    <button onclick="cerrarModal()">Cancelar</button>
+</div>
+
+<script>
+    async function cargarEmpleados(){
+        const response = await fetch("/api/Empleados/GetAll");
+        const empleados = await response.json();
+        const tbody = document.getElementById("tablaBody");
+        tbody.innerHTML = "";
+
+        empleados.forEach(e => {
+            tbody.innerHTML += `<tr>
+                <td>${e.legajo}</td>
+                <td>${e.cuil}</td>
+                <td>${e.nombre}</td>
+                <td>${e.apellido}</td>
+                <td>${e.email ?? ""}</td>
+                <td>${e.activo ? "SI" : "NO"}</td>
+                <td><button onclick="abrirEditar(${e.empleadoId})">Editar</button></td>
+            </tr>`;
+        });
+    }
+
+    function abrirCrear(){
+        document.getElementById("modalTitulo").innerText = "Agregar Empleado";
+        document.getElementById("EmpleadoId").value = "";
+        ["Legajo","Cuil","Nombre","Apellido","FechaNacimiento","Email"].forEach(id => document.getElementById(id).value = "");
+        document.getElementById("Activo").checked = true;
+        document.getElementById("modalEmpleado").style.display = "block";
+    }
+
+    async function abrirEditar(id){
+        const response = await fetch(`/api/Empleados/Get/${id}`);
+        const e = await response.json();
+
+        document.getElementById("modalTitulo").innerText = "Editar Empleado";
+        document.getElementById("EmpleadoId").value = e.empleadoId;
+        document.getElementById("Legajo").value = e.legajo;
+        document.getElementById("Cuil").value = e.cuil;
+        document.getElementById("Nombre").value = e.nombre;
+        document.getElementById("Apellido").value = e.apellido;
+        document.getElementById("FechaNacimiento").value = e.fechaNacimiento?.split('T')[0] ?? "";
+        document.getElementById("Email").value = e.email ?? "";
+        document.getElementById("Activo").checked = e.activo;
+
+        document.getElementById("modalEmpleado").style.display = "block";
+    }
+
+    function cerrarModal(){
+        document.getElementById("modalEmpleado").style.display = "none";
+    }
+
+    async function guardarEmpleado(){
+        const id = document.getElementById("EmpleadoId").value;
+
+        const empleado = {
+            empleadoId: id || 0,
+            legajo: document.getElementById("Legajo").value,
+            cuil: document.getElementById("Cuil").value,
+            nombre: document.getElementById("Nombre").value,
+            apellido: document.getElementById("Apellido").value,
+            fechaNacimiento: document.getElementById("FechaNacimiento").value,
+            email: document.getElementById("Email").value,
+            activo: document.getElementById("Activo").checked
+        };
+
+        let url = "/api/Empleados/Insert";
+        let method = "POST";
+
+        if(id){
+            url = `/api/Empleados/Update/${id}`;
+            method = "PUT";
+        }
+
+        const response = await fetch(url,{
+            method: method,
+            headers:{ "Content-Type":"application/json" },
+            body: JSON.stringify(empleado)
+        });
+
+        if(response.ok){
+            alert("Empleado guardado correctamente.");
+            cerrarModal();
+            cargarEmpleados();
+        } else {
+            alert(await response.text());
+        }
+    }
+
+    cargarEmpleados();
+</script>

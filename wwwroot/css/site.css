@@ -1,0 +1,97 @@
+/* ------------------------------
+   GENERAL
+------------------------------ */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f8f9fa;
+    margin: 0;
+}
+
+/* ------------------------------
+   SIDEBAR FIJO
+------------------------------ */
+#wrapper {
+    display: flex;
+    min-height: 100vh;
+}
+
+#sidebar-wrapper {
+    width: 250px;
+    background-color: #0d6efd; /* Azul corporativo */
+    color: white;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    position: fixed; /* siempre visible */
+    height: 100%;
+}
+
+.sidebar-heading {
+    padding: 1.5rem 1rem;
+    font-size: 1.4rem;
+    font-weight: 700;
+    text-align: center;
+    background-color: #0b5ed7;
+}
+
+/* Menu items */
+.list-group-item {
+    padding: 0.75rem 1.25rem;
+    border: none;
+    color: white;
+    transition: background 0.2s, color 0.2s;
+}
+
+    .list-group-item:hover {
+        background-color: #0b5ed7; /* más oscuro al pasar el mouse */
+        cursor: pointer;
+    }
+
+    .list-group-item.active {
+        background-color: #ffc107; /* color distinto para activo */
+        color: black;
+        font-weight: 600;
+    }
+
+    .list-group-item.section {
+        font-weight: 600;
+        background-color: transparent; /* ya no azul */
+        color: white; /* mantener el texto visible */
+        cursor: default;
+    }
+
+/* ------------------------------
+   PAGE CONTENT
+------------------------------ */
+#page-content-wrapper {
+    margin-left: 250px; /* deja espacio para sidebar fijo */
+    flex: 1;
+    padding: 20px 30px;
+}
+
+/* Navbar */
+.navbar {
+    padding: 0.5rem 1rem;
+    background-color: #ffffff;
+    border-bottom: 1px solid #dee2e6;
+}
+
+    .navbar .btn {
+        margin-right: 1rem;
+    }
+
+/* ------------------------------
+   RESPONSIVE
+------------------------------ */
+@media (max-width: 768px) {
+    #sidebar-wrapper {
+        position: relative;
+        width: 100%;
+        height: auto;
+    }
+
+    #page-content-wrapper {
+        margin-left: 0;
+        padding: 15px;
+    }
+}

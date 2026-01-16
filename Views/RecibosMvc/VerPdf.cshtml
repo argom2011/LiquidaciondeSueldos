@@ -1,0 +1,24 @@
+﻿@model ReciboViewModel
+
+<h3>Recibo de Sueldo</h3>
+
+<p><b>Empleado:</b> @Model.Liquidacion.Empleado.Apellido, @Model.Liquidacion.Empleado.Nombre</p>
+<p><b>Periodo:</b> @Model.Liquidacion.Periodo</p>
+
+<table style="width:100%; border-collapse: collapse;" border="1">
+    <tr>
+        <th>Concepto</th>
+        <th>Tipo</th>
+        <th>Importe</th>
+    </tr>
+    @foreach (var d in Model.Detalles)
+    {
+        <tr>
+            <td>@d.Descripcion</td>
+            <td>@d.Tipo</td>
+            <td>@d.Importe</td>
+        </tr>
+    }
+</table>
+
+<h4>Neto a cobrar: @Model.Liquidacion.NetoCobrar</h4>

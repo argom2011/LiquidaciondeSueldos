@@ -1,0 +1,82 @@
+﻿body {
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Tabla */
+.tabla-empleados {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    background: #ffffff;
+}
+
+    .tabla-empleados th {
+        background-color: #2f4050;
+        color: #ffffff;
+        padding: 8px;
+        border: 1px solid #ccc;
+    }
+
+    .tabla-empleados td {
+        padding: 6px 8px;
+        border: 1px solid #ccc;
+    }
+
+    .tabla-empleados tr:nth-child(even) {
+        background-color: #f3f6f9;
+    }
+
+/* Acciones */
+.acciones {
+    margin-top: 15px;
+}
+
+.btn-agregar {
+    background-color: #1ab394;
+    color: #ffffff;
+    border: none;
+    padding: 6px 14px;
+    cursor: pointer;
+}
+
+    .btn-agregar:hover {
+        background-color: #18a689;
+    }
+
+/* Modal */
+#modalEmpleado {
+    position: fixed;
+    top: 20%;
+    left: 35%;
+    width: 30%;
+    background: #ffffff;
+    border: 1px solid #2f4050;
+    padding: 15px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.3);
+    z-index: 9999;
+}
+
+    #modalEmpleado h3 {
+        margin-top: 0;
+        color: #2f4050;
+    }
+
+    #modalEmpleado div {
+        margin-bottom: 8px;
+    }
+
+    #modalEmpleado label {
+        width: 130px;
+        display: inline-block;
+        font-weight: bold;
+    }
+
+    #modalEmpleado input {
+        width: 60%;
+        padding: 4px;
+    }
+
+    #modalEmpleado button {
+        margin-top: 10px;
+        padding: 5px 12px;
+    }

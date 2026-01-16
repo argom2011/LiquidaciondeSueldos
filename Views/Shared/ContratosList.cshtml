@@ -1,0 +1,167 @@
+﻿@{
+    ViewData["Title"] = "Contratos";
+}
+
+<link rel="stylesheet" href="~/css/contratos.css" />
+
+<h2>Listado de Contratos</h2>
+
+<table class="table table-striped" id="tablaContratos">
+    <thead>
+        <tr>
+            <th>Empleado</th>
+            <th>Inicio</th>
+            <th>Fin</th>
+            <th>Tipo</th>
+            <th>Categoría</th>
+            <th>Sueldo Básico</th>
+            <th>Jornada</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody></tbody>
+</table>
+
+<button class="btn btn-primary" onclick="abrirCrearContrato()">➕ Nuevo Contrato</button>
+
+<!-- Modal -->
+<div id="modalContrato" class="modal" style="display:none;">
+    <div class="modal-content p-3">
+        <h4 id="tituloContrato"></h4>
+        <input type="hidden" id="ContratoId" />
+
+        <div class="mb-2">
+            <label>Empleado</label>
+            <select id="EmpleadoId" class="form-control"></select>
+        </div>
+
+        <div class="mb-2">
+            <label>Fecha Inicio</label>
+            <input type="date" id="FechaInicio" class="form-control" />
+        </div>
+
+        <div class="mb-2">
+            <label>Fecha Fin</label>
+            <input type="date" id="FechaFin" class="form-control" />
+        </div>
+
+        <div class="mb-2">
+            <label>Tipo Contrato</label>
+            <input id="TipoContrato" class="form-control" />
+        </div>
+
+        <div class="mb-2">
+            <label>Categoría</label>
+            <input id="Categoria" class="form-control" />
+        </div>
+
+        <div class="mb-2">
+            <label>Sueldo Básico</label>
+            <input type="number" id="SueldoBasico" class="form-control" />
+        </div>
+
+        <div class="mb-2">
+            <label>Jornada Horas</label>
+            <input type="number" id="JornadaHoras" class="form-control" />
+        </div>
+
+        <button class="btn btn-success" onclick="guardarContrato()">Guardar</button>
+        <button class="btn btn-secondary" onclick="cerrarContrato()">Cancelar</button>
+    </div>
+</div>
+
+<script>
+    async function cargarContratos() {
+        const res = await fetch("/api/Contratos/GetAll");
+        const data = await res.json();
+        const tbody = document.querySelector("#tablaContratos tbody");
+        tbody.innerHTML = "";
+
+        data.forEach(c => {
+            tbody.innerHTML += `<tr>
+                <td>${c.empleado.apellido}, ${c.empleado.nombre}</td>
+                <td>${c.fechaInicio.split("T")[0]}</td>
+                <td>${c.fechaFin ? c.fechaFin.split("T")[0] : ""}</td>
+                <td>${c.tipoContrato}</td>
+                <td>${c.categoria || ""}</td>
+                <td>${c.sueldoBasico}</td>
+                <td>${c.jornadaHoras}</td>
+                <td><button class="btn btn-sm btn-warning" onclick="abrirEditarContrato(${c.contratoId})">Editar</button></td>
+            </tr>`;
+        });
+    }
+
+    async function cargarEmpleados() {
+        const res = await fetch("/api/Empleados/GetAll");
+        const empleados = await res.json();
+        const sel = document.getElementById("EmpleadoId");
+        sel.innerHTML = "";
+        empleados.forEach(e => {
+            sel.innerHTML += `<option value="${e.empleadoId}">${e.apellido}, ${e.nombre}</option>`;
+        });
+    }
+
+    function abrirCrearContrato() {
+        document.getElementById("tituloContrato").innerText = "Nuevo Contrato";
+        document.getElementById("ContratoId").value = "";
+        cargarEmpleados();
+        document.getElementById("modalContrato").style.display = "block";
+    }
+
+    async function abrirEditarContrato(id) {
+        const res = await fetch(`/api/Contratos/Get/${id}`);
+        const c = await res.json();
+
+        document.getElementById("ContratoId").value = c.contratoId;
+        document.getElementById("EmpleadoId").value = c.empleadoId;
+        document.getElementById("FechaInicio").value = c.fechaInicio.split("T")[0];
+        document.getElementById("FechaFin").value = c.fechaFin ? c.fechaFin.split("T")[0] : "";
+        document.getElementById("TipoContrato").value = c.tipoContrato;
+        document.getElementById("Categoria").value = c.categoria || "";
+        document.getElementById("SueldoBasico").value = c.sueldoBasico;
+        document.getElementById("JornadaHoras").value = c.jornadaHoras;
+
+        cargarEmpleados();
+        document.getElementById("modalContrato").style.display = "block";
+    }
+
+    function cerrarContrato() {
+        document.getElementById("modalContrato").style.display = "none";
+    }
+
+    async function guardarContrato() {
+        const id = document.getElementById("ContratoId").value;
+        const contrato = {
+            contratoId: id || 0,
+            empleadoId: document.getElementById("EmpleadoId").value,
+            fechaInicio: document.getElementById("FechaInicio").value,
+            fechaFin: document.getElementById("FechaFin").value || null,
+            tipoContrato: document.getElementById("TipoContrato").value,
+            categoria: document.getElementById("Categoria").value,
+            sueldoBasico: document.getElementById("SueldoBasico").value,
+            jornadaHoras: document.getElementById("JornadaHoras").value
+        };
+
+        let url = "/api/Contratos/Insert";
+        let method = "POST";
+        if(id) {
+            url = `/api/Contratos/Update/${id}`;
+            method = "PUT";
+        }
+
+        const res = await fetch(url, {
+            method,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(contrato)
+        });
+
+        if(res.ok) {
+            cerrarContrato();
+            cargarContratos();
+        } else {
+            alert(await res.text());
+        }
+    }
+
+    cargarContratos();
+</script>

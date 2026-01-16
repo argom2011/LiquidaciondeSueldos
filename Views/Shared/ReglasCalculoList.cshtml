@@ -1,0 +1,138 @@
+﻿@{
+    ViewData["Title"] = "Reglas de Cálculo";
+}
+
+<link rel="stylesheet" href="~/css/reglascalculo.css" />
+
+<h2>Reglas de Cálculo</h2>
+
+<table class="table table-striped" id="tablaReglas">
+    <thead>
+        <tr>
+            <th>Concepto</th>
+            <th>Fórmula</th>
+            <th>Prioridad</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        <!-- Se llenará con JS -->
+    </tbody>
+</table>
+
+<div class="acciones">
+    <button class="btn btn-primary" onclick="abrirCrear()">➕ Agregar Regla</button>
+</div>
+
+<!-- Modal para Crear/Editar -->
+<div id="modalRegla" style="display:none;">
+    <h3 id="modalTitulo"></h3>
+    <input type="hidden" id="reglaID" />
+
+    <div>
+        <label>Concepto</label>
+        <select id="ConceptoId"></select>
+    </div>
+    <div>
+        <label>Fórmula</label>
+        <input id="Formula" type="text" />
+    </div>
+    <div>
+        <label>Prioridad</label>
+        <input id="Prioridad" type="number" min="1" />
+    </div>
+
+    <button onclick="guardarRegla()">Guardar</button>
+    <button onclick="cerrarModal()">Cancelar</button>
+</div>
+
+<script>
+    async function cargarReglas() {
+        const response = await fetch("/api/ReglasCalculo/GetAll");
+        const reglas = await response.json();
+        const tbody = document.querySelector("#tablaReglas tbody");
+        tbody.innerHTML = "";
+
+        reglas.forEach(r => {
+            tbody.innerHTML += `<tr>
+                <td>${r.concepto.descripcion}</td>
+                <td>${r.formula}</td>
+                <td>${r.prioridad}</td>
+                <td>
+                    <button onclick="abrirEditar(${r.reglaId})">Editar</button>
+                </td>
+            </tr>`;
+        });
+    }
+
+    async function cargarConceptos() {
+        const response = await fetch("/api/ConceptosHaberes/GetAll");
+        const conceptos = await response.json();
+        const select = document.getElementById("ConceptoId");
+        select.innerHTML = "";
+        conceptos.forEach(c => {
+            select.innerHTML += `<option value="${c.conceptoId}">${c.descripcion}</option>`;
+        });
+    }
+
+    function abrirCrear() {
+        document.getElementById("modalTitulo").innerText = "Agregar Regla";
+        document.getElementById("reglaID").value = "";
+        document.getElementById("Formula").value = "";
+        document.getElementById("Prioridad").value = "1";
+        cargarConceptos();
+        document.getElementById("modalRegla").style.display = "block";
+    }
+
+    async function abrirEditar(id) {
+        const response = await fetch(`/api/ReglasCalculo/Get/${id}`);
+        const r = await response.json();
+
+        document.getElementById("modalTitulo").innerText = "Editar Regla";
+        document.getElementById("reglaID").value = r.reglaId;
+        document.getElementById("Formula").value = r.formula;
+        document.getElementById("Prioridad").value = r.prioridad;
+        await cargarConceptos();
+        document.getElementById("ConceptoId").value = r.conceptoId;
+
+        document.getElementById("modalRegla").style.display = "block";
+    }
+
+    function cerrarModal() {
+        document.getElementById("modalRegla").style.display = "none";
+    }
+
+    async function guardarRegla() {
+        const id = document.getElementById("reglaID").value;
+        const regla = {
+            reglaId: id || 0,
+            conceptoId: parseInt(document.getElementById("ConceptoId").value),
+            formula: document.getElementById("Formula").value,
+            prioridad: parseInt(document.getElementById("Prioridad").value)
+        };
+
+        let url = "/api/ReglasCalculo/Insert";
+        let method = "POST";
+        if (id) {
+            url = `/api/ReglasCalculo/Update/${id}`;
+            method = "PUT";
+        }
+
+        const response = await fetch(url, {
+            method,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(regla)
+        });
+
+        if(response.ok){
+            alert("Regla guardada!");
+            cerrarModal();
+            cargarReglas();
+        } else {
+            const error = await response.text();
+            alert("Error: " + error);
+        }
+    }
+
+    cargarReglas();
+</script>

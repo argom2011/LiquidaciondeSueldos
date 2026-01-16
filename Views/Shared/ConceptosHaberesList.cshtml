@@ -1,0 +1,134 @@
+﻿@{
+    ViewData["Title"] = "Conceptos Haberes";
+}
+
+<link rel="stylesheet" href="~/css/conceptoslist.css" />
+
+<h2>Conceptos de Haberes</h2>
+
+<table class="tabla-conceptos table table-striped">
+    <thead>
+        <tr>
+            <th>Código</th>
+            <th>Descripción</th>
+            <th>Tipo</th>
+            <th>Remunerativo</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody id="tablaBody">
+        <!-- Se llenará con JS -->
+    </tbody>
+</table>
+
+<div class="acciones mt-3">
+    <button onclick="abrirCrear()" class="btn btn-primary">➕ Agregar Nuevo</button>
+</div>
+
+<!-- Modal para Crear/Editar -->
+<div id="modalConcepto" class="modal" style="display:none;">
+    <div class="modal-dialog">
+        <div class="modal-content p-3">
+            <h3 id="modalTitulo"></h3>
+            <input type="hidden" id="ConceptoId" />
+            <div class="mb-2"><label>Código</label><input id="Codigo" class="form-control" /></div>
+            <div class="mb-2"><label>Descripción</label><input id="Descripcion" class="form-control" /></div>
+            <div class="mb-2">
+                <label>Tipo</label>
+                <select id="Tipo" class="form-control">
+                    <option value="H">Haber</option>
+                    <option value="D">Descuento</option>
+                </select>
+            </div>
+            <div class="mb-2 form-check">
+                <input type="checkbox" id="EsRemunerativo" class="form-check-input" />
+                <label class="form-check-label" for="EsRemunerativo">Es Remunerativo</label>
+            </div>
+            <button onclick="guardarConcepto()" class="btn btn-success">Guardar</button>
+            <button onclick="cerrarModal()" class="btn btn-secondary">Cancelar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    async function cargarConceptos() {
+        const response = await fetch("/api/ConceptosHaberes/GetAll");
+        const conceptos = await response.json();
+        const tbody = document.getElementById("tablaBody");
+        tbody.innerHTML = "";
+
+        conceptos.forEach(c => {
+            tbody.innerHTML += `<tr>
+                <td>${c.codigo}</td>
+                <td>${c.descripcion}</td>
+                <td>${c.tipo}</td>
+                <td>${c.esRemunerativo ? "Sí" : "No"}</td>
+                <td>
+                    <button onclick="abrirEditar(${c.conceptoId})" class="btn btn-sm btn-warning">Editar</button>
+                </td>
+            </tr>`;
+        });
+    }
+
+    function abrirCrear() {
+        document.getElementById("modalTitulo").innerText = "Agregar Concepto";
+        document.getElementById("ConceptoId").value = "";
+        document.getElementById("Codigo").value = "";
+        document.getElementById("Descripcion").value = "";
+        document.getElementById("Tipo").value = "H";
+        document.getElementById("EsRemunerativo").checked = false;
+        document.getElementById("modalConcepto").style.display = "block";
+    }
+
+    async function abrirEditar(id) {
+        const response = await fetch(`/api/ConceptosHaberes/Get/${id}`);
+        const c = await response.json();
+        document.getElementById("modalTitulo").innerText = "Editar Concepto";
+        document.getElementById("ConceptoId").value = c.conceptoId;
+        document.getElementById("Codigo").value = c.codigo;
+        document.getElementById("Descripcion").value = c.descripcion;
+        document.getElementById("Tipo").value = c.tipo;
+        document.getElementById("EsRemunerativo").checked = c.esRemunerativo;
+        document.getElementById("modalConcepto").style.display = "block";
+    }
+
+    function cerrarModal() {
+        document.getElementById("modalConcepto").style.display = "none";
+    }
+
+    async function guardarConcepto() {
+        const id = document.getElementById("ConceptoId").value;
+        const concepto = {
+            conceptoId: id || 0,
+            codigo: document.getElementById("Codigo").value,
+            descripcion: document.getElementById("Descripcion").value,
+            tipo: document.getElementById("Tipo").value,
+            esRemunerativo: document.getElementById("EsRemunerativo").checked
+        };
+
+        let url = "/api/ConceptosHaberes/Insert";
+        let method = "POST";
+        if (id) {
+            url = `/api/ConceptosHaberes/Update/${id}`;
+            method = "PUT";
+        }
+
+        const response = await fetch(url, {
+            method,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(concepto)
+        });
+
+        if (response.ok) {
+            alert("Concepto guardado!");
+            cerrarModal();
+            cargarConceptos();
+        } else {
+            const error = await response.text();
+            alert("Error: " + error);
+        }
+    }
+
+    // Cargar los conceptos al inicio
+    cargarConceptos();
+</script>
